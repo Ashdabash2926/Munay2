@@ -15,7 +15,7 @@ Each review is one row.
 | Column | What to put in it |
 |---|---|
 | Name | How the person should be credited, for example Sarah M. Whatever they are happy to be called publicly |
-| Review | Their words. Up to 400 characters, which is about four or five lines |
+| Review | Their words. Up to 3000 characters, roughly 500 words |
 | Stars | Pick a number from 1 to 5 from the list in the cell |
 
 Leave their words as they wrote them. If someone reviewed you in Spanish, put
@@ -34,6 +34,9 @@ The Publish button checks the Retreats tab and the Reviews tab together, so one
 click covers both.
 
 ## Things worth knowing
+
+**Long reviews are fine.** The card shows the opening lines and a **Read more**
+button that opens the whole review.
 
 **Order is up to you.** Reviews appear in the order the rows are in. To put a
 favourite first, drag its row to the top.
@@ -55,9 +58,7 @@ now, before you add your first one.
 ## If something goes wrong
 
 **The message says the review is too long.** It tells you the character count
-and how many to cut. Long reviews make one card much taller than the others, so
-pick the strongest few sentences. If you want the whole thing on the site, ask
-Ash.
+and how many to cut. The limit is 3000 characters.
 
 **The message mentions the stars.** Click the cell and pick a number from the
 list rather than typing one.
@@ -72,9 +73,9 @@ get in touch.
 
 ## A note on asking for reviews
 
-Ask people to keep it to a few sentences and to say what changed for them,
-rather than only that it was good. Those read best on the card, and they are the
-ones that help someone decide to book.
+Ask people to say what changed for them, rather than only that it was good.
+Those are the ones that help someone decide to book. The opening lines are what
+shows on the card, so a strong first sentence helps.
 
 ## Video testimonials
 

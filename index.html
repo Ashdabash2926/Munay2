@@ -290,10 +290,10 @@
                 {% endfor %}
               </p>
               <span class="sr-only" data-i18n="home.reviews.stars.{{ r.stars }}"></span>
-              <blockquote class="mt-5 font-display text-[1.12rem] sm:text-[1.2rem] leading-snug font-[420] text-[var(--text)]">
+              <blockquote data-review-text class="mt-5 font-display text-[1.12rem] sm:text-[1.2rem] leading-snug font-[420] text-[var(--text)]">
                 {{ r.text }}
               </blockquote>
-              <p class="mt-auto pt-7 text-[.78rem] font-semibold tracking-[.2em] uppercase text-[var(--muted)]">
+              <p data-review-name class="mt-auto pt-7 text-[.78rem] font-semibold tracking-[.2em] uppercase text-[var(--muted)]">
                 {{ r.name }}
               </p>
             </article>

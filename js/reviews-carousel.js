@@ -10,7 +10,11 @@
      the track stays a plain swipeable strip; this script never creates reviews
    - the loop is seamless because the cards are cloned once or more after the
      originals and the track wraps by exactly one set's width. The clones are
-     aria-hidden and inert, so a screen reader meets each review once
+     aria-hidden and out of the tab order, so a screen reader meets each
+     review once, but stay clickable since the copy on screen is often a clone
+   - a long review is cut to its opening lines with a "Read more" that opens
+     the whole text in a dialog, so one long card never stretches the row.
+     Without this script the full text simply shows on the card
    - driven by requestAnimationFrame rather than a CSS animation, so a pause
      stops on the spot and resumes from the same place, and speed stays the
      same whatever the number of cards
@@ -36,6 +40,7 @@
   if (!originals.length) return;
   var kind = root.dataset.carousel; // "reviews" or "videos": picks the labels
   var isVideo = kind === "videos";
+  if (!isVideo) addReadMore();
   // Pristine copies taken before anything plays, so a clone made later (on a
   // resize) never copies a running player.
   var templates = originals.map(function (item) { return item.cloneNode(true); });
@@ -53,6 +58,8 @@
     "home.reviews.play": "Play reviews",
     "home.reviews.prev": "Previous review",
     "home.reviews.next": "Next review",
+    "home.reviews.more": "Read more",
+    "home.reviews.close": "Close",
     "home.videos.pause": "Pause videos",
     "home.videos.play": "Play videos",
     "home.videos.prev": "Previous video",
@@ -100,12 +107,8 @@
       templates.forEach(function (item) {
         var copy = item.cloneNode(true);
         copy.setAttribute("aria-hidden", "true");
-        if (isVideo) {
-          // must stay clickable: the copy on screen is often a clone
-          copy.querySelectorAll("button").forEach(function (b) { b.tabIndex = -1; });
-        } else {
-          copy.setAttribute("inert", "");
-        }
+        // must stay clickable: the copy on screen is often a clone
+        copy.querySelectorAll("button").forEach(function (b) { b.tabIndex = -1; });
         copy.dataset.clone = "";
         track.appendChild(copy);
         clones.push(copy);
@@ -114,7 +117,78 @@
 
     step = width + gap;
     distance = originals.length * step;
+    markLong();
     paint();
+  }
+
+  /* ---------- long reviews ----------
+     The button is on every card but only shown where the text really is cut,
+     which depends on the card's width and font, so it is measured. */
+  function addReadMore() {
+    root.classList.add("reviews--clamped");
+    originals.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "reviews__more";
+      b.hidden = true;
+      item.querySelector("[data-review-text]").after(b);
+    });
+    track.addEventListener("click", function (e) {
+      var b = e.target.closest(".reviews__more");
+      // detail is 0 when the click came from the keyboard
+      if (b) openReview(b.closest(".reviews__item"), b, e.detail > 0);
+    });
+  }
+
+  function markLong() {
+    if (isVideo) return;
+    track.querySelectorAll(".reviews__item").forEach(function (item) {
+      var text = item.querySelector("[data-review-text]");
+      var b = item.querySelector(".reviews__more");
+      b.hidden = text.scrollHeight <= text.clientHeight + 4;
+      b.textContent = t("home.reviews.more");
+      b.setAttribute("aria-label", b.textContent + ": " +
+        item.querySelector("[data-review-name]").textContent.trim());
+    });
+  }
+
+  var dialog = null;
+  function openReview(item, opener, byPointer) {
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.className = "review-dialog";
+      dialog.innerHTML =
+        '<div class="review-dialog__body">' +
+          '<button type="button" class="reviews__toggle review-dialog__close">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+          '<div class="review-dialog__stars"></div>' +
+          '<blockquote class="review-dialog__text font-display" dir="auto"></blockquote>' +
+          '<p class="review-dialog__name"></p>' +
+        "</div>";
+      dialog.addEventListener("click", function (e) {
+        // the body fills the dialog, so a click on the dialog itself is outside
+        if (e.target === dialog || e.target.closest(".review-dialog__close")) dialog.close();
+      });
+      document.body.appendChild(dialog);
+    }
+    var name = item.querySelector("[data-review-name]").textContent.trim();
+    dialog.setAttribute("aria-label", name);
+    dialog.querySelector(".review-dialog__close").setAttribute("aria-label", t("home.reviews.close"));
+    dialog.querySelector(".review-dialog__stars").replaceChildren(
+      item.querySelector(".reviews__stars").cloneNode(true),
+      item.querySelector(".sr-only").cloneNode(true));
+    dialog.querySelector(".review-dialog__text").textContent =
+      item.querySelector("[data-review-text]").textContent.trim();
+    dialog.querySelector(".review-dialog__name").textContent = name;
+    hold();
+    dialog.addEventListener("close", function () {
+      // The browser hands focus back to the button, which would hold the row
+      // still for good after a mouse click or a tap.
+      if (byPointer) opener.blur();
+      release();
+    }, { once: true });
+    dialog.showModal();
+    dialog.scrollTop = 0;
   }
 
   function wrap(n) {
@@ -335,6 +409,7 @@
     clones = [];
     offset = 0;
     nav.hidden = true;
+    markLong();
   }
 
   /* ---------- wiring ---------- */
@@ -430,7 +505,7 @@
   window.addEventListener("resize", function () {
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(function () {
-      if (root.classList.contains("reviews--marquee")) layout();
+      if (root.classList.contains("reviews--marquee")) layout(); else markLong();
     });
   });
 
@@ -438,6 +513,7 @@
   // direction of travel, which paint() reads fresh on the next frame.
   new MutationObserver(function () {
     if (root.classList.contains("reviews--marquee")) { layout(); sync(); }
+    else markLong();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
 
   reduceMotion.addEventListener("change", function () {
@@ -450,7 +526,7 @@
   // Web fonts land after first paint and can change the root's width.
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
-      if (root.classList.contains("reviews--marquee")) layout();
+      if (root.classList.contains("reviews--marquee")) layout(); else markLong();
     });
   }
   }

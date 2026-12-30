@@ -735,6 +735,38 @@ html[lang="fa"] .num-ghost { -webkit-text-stroke: 0; color: var(--clay-light); o
 .reviews__stars svg { width: 1.05rem; height: 1.05rem; fill: none; opacity: .35; }
 .reviews__stars svg.is-filled { fill: currentColor; opacity: 1; }
 
+/* Long reviews: the card shows the opening lines, "Read more" opens the rest */
+.reviews--clamped [data-review-text] {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 12; line-clamp: 12;
+  overflow: hidden; flex: none;
+}
+.reviews__more {
+  align-self: flex-start; margin-top: .6rem; padding: .5rem 0;
+  background: none; border: 0; cursor: pointer;
+  font-size: .95rem; font-weight: 600; color: var(--clay-dark);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em;
+}
+.reviews__more:hover { color: var(--clay-deep); }
+.reviews__more[hidden] { display: none; }
+
+.review-dialog {
+  width: min(42rem, calc(100vw - 2.5rem)); max-height: min(85vh, 52rem);
+  margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  border: 0; border-radius: var(--radius);
+  background: #fffdf9; color: var(--text); box-shadow: var(--shadow-lift);
+}
+.review-dialog::backdrop { background: rgba(36, 24, 17, .6); }
+.review-dialog__body { padding: 1.75rem; }
+@media (min-width: 640px) { .review-dialog__body { padding: 2.75rem; } }
+.review-dialog__close { position: sticky; top: 1.25rem; float: inline-end; background: #fffdf9; }
+.review-dialog__stars { min-height: 2.5rem; display: flex; align-items: center; }
+.review-dialog__text { margin-top: 1rem; font-size: 1.2rem; line-height: 1.6; font-weight: 420; }
+.review-dialog__name {
+  margin-top: 1.75rem; font-size: .78rem; font-weight: 600;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+}
+html:has(.review-dialog[open]) { overflow: hidden; }
+
 /* Continuous drift, switched on by js/reviews-carousel.js. Without that
    class (no js, or reduced motion) the track above stays a swipeable strip.
    The root clips the moving row, so it carries the room the cards' hover

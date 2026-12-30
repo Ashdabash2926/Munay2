@@ -26,7 +26,7 @@ var REVIEW_COLUMNS = ['Name', 'Review', 'Stars'];
 // A "Testimonial" heading counts as Review, as in lib/reviews.mjs.
 var REVIEW_ALIASES = { testimonial: 'review' };
 // Mirrors MAX_REVIEW_CHARS / MAX_NAME_CHARS in lib/reviews.mjs.
-var MAX_REVIEW_CHARS = 400;
+var MAX_REVIEW_CHARS = 3000;
 var MAX_REVIEW_NAME_CHARS = 60;
 
 function onOpen() {
@@ -200,7 +200,7 @@ function findReviewProblems_() {
       problems.push(label + 'the review is empty.');
     } else if (review.length > MAX_REVIEW_CHARS) {
       problems.push(label + 'the review is ' + review.length + ' characters. ' +
-        'The card fits about ' + MAX_REVIEW_CHARS + ', so please shorten it by ' +
+        'The limit is ' + MAX_REVIEW_CHARS + ', so please shorten it by ' +
         (review.length - MAX_REVIEW_CHARS) + '.');
     }
 

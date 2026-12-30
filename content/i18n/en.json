@@ -204,6 +204,8 @@
       "play": "Play reviews",
       "prev": "Previous review",
       "next": "Next review",
+      "more": "Read more",
+      "close": "Close",
       "stars": {
         "1": "1 out of 5 stars",
         "2": "2 out of 5 stars",
